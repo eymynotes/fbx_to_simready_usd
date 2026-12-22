@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fbx_ingest_audit.schema.json",
+  "title": "FBX Ingest Audit Report",
+  "description": "Report produced by fbx_ingest_audit.py (schema_version 1.0). Top-level keys are always present; sections are empty objects/arrays when an audit fails.",
+  "type": "object",
+  "required": [
+    "schema_version", "tool", "source", "audit", "provenance_legend", "statistics", "naming_audit",
+    "materials", "textures", "mesh_material_mapping", "grouping", "revit_metadata", "hierarchy",
+    "transform_summary", "transforms", "coordinate_system", "geometry_audit", "usd_conversion_readiness"
+  ],
+  "$defs": {
+    "vec3": {"type": ["array", "null"], "items": {"type": ["number", "null"]}, "minItems": 3, "maxItems": 3},
+    "matrix4": {"type": ["array", "null"], "items": {"type": "array", "items": {"type": ["number", "null"]}, "minItems": 4, "maxItems": 4}, "minItems": 4, "maxItems": 4},
+    "numberOrUnknown": {"oneOf": [{"type": "number"}, {"const": "unknown"}]},
+    "enumValue": {"type": "object", "required": ["raw", "name"], "properties": {"raw": {"type": ["integer", "null"]}, "name": {"type": "string"}}},
+    "property": {
+      "type": "object",
+      "required": ["name", "data_type", "value", "parsed"],
+      "properties": {"name": {"type": "string"}, "data_type": {"type": "string"}, "parsed": {"type": "boolean"}}
+    },
+    "issue": {
+      "type": "object",
+      "required": ["category", "severity", "affected_count", "affected", "description", "suggested_action", "provenance"],
+      "properties": {
+        "category": {"type": "string"},
+        "severity": {"enum": ["blocking", "warning", "info"]},
+        "affected_count": {"type": "integer", "minimum": 0},
+        "affected": {"type": "array"},
+        "description": {"type": "string"},
+        "suggested_action": {"type": "string"},
+        "provenance": {"enum": ["raw", "calculated", "inferred"]}
+      }
+    },
+    "nameStats": {
+      "type": "object",
+      "required": ["total", "unique", "duplicates", "style_distribution", "usd_invalid_identifier_count", "auto_generated"],
+      "properties": {
+        "total": {"type": "integer"},
+        "unique": {"type": "integer"},
+        "duplicates": {"type": "array", "items": {"type": "object", "required": ["name", "count"]}},
+        "style_distribution": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "usd_invalid_identifier_count": {"type": "integer"},
+        "auto_generated": {"type": "object", "required": ["count", "inferred"]}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version", "python_version", "fbx_sdk_version"],
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "python_version": {"type": "string"}, "fbx_sdk_version": {"type": ["string", "null"]}}
+    },
+    "source": {
+      "type": "object",
+      "required": ["filename", "filepath", "file_size_bytes", "file_format", "fbx_file_version", "sha256", "document_info"],
+      "properties": {
+        "filename": {"type": "string"},
+        "filepath": {"type": "string"},
+        "file_size_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "file_format": {"const": "FBX"},
+        "fbx_file_version": {"type": ["string", "null"]},
+        "sha256": {"type": ["string", "null"]},
+        "modified_time_utc": {"type": ["string", "null"]},
+        "document_info": {"type": "object"}
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["status", "timestamp", "duration_seconds", "options", "warnings", "errors"],
+      "properties": {
+        "status": {"enum": ["completed", "completed_with_warnings", "failed", "error"]},
+        "timestamp": {"type": "string"},
+        "duration_seconds": {"type": ["number", "null"]},
+        "options": {"type": "object"},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "errors": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "provenance_legend": {"type": "object"},
+    "statistics": {
+      "type": "object",
+      "properties": {
+        "node_count": {"type": "integer", "minimum": 0},
+        "mesh_count": {"type": "integer", "minimum": 0},
+        "unique_mesh_count": {"type": "integer", "minimum": 0},
+        "instance_count": {"type": "integer", "minimum": 0},
+        "material_count": {"type": "integer", "minimum": 0},
+        "texture_count": {"type": "integer", "minimum": 0},
+        "polygon_count": {"type": "integer", "minimum": 0},
+        "vertex_count": {"type": "integer", "minimum": 0},
+        "triangle_count": {"type": "integer", "minimum": 0},
+        "empty_node_count": {"type": "integer", "minimum": 0},
+        "nodes_without_mesh_count": {"type": "integer", "minimum": 0},
+        "meshes_without_materials_count": {"type": "integer", "minimum": 0},
+        "object_class_counts": {"type": "object", "additionalProperties": {"type": "integer"}}
+      }
+    },
+    "naming_audit": {
+      "type": "object",
+      "properties": {
+        "nodes": {"$ref": "#/$defs/nameStats"},
+        "meshes": {"$ref": "#/$defs/nameStats"},
+        "materials": {"$ref": "#/$defs/nameStats"},
+        "textures": {"$ref": "#/$defs/nameStats"},
+        "texture_files": {"$ref": "#/$defs/nameStats"},
+        "sibling_name_collisions": {"type": "array", "items": {"type": "object", "required": ["parent_path", "name", "count"]}}
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "class", "texture_connections", "assigned_node_count", "user_properties"],
+        "properties": {
+          "id": {"type": "integer"}, "name": {"type": "string"}, "class": {"type": "string"},
+          "shading_model": {"type": ["string", "null"]},
+          "texture_connections": {"type": "array"},
+          "assigned_node_count": {"type": "integer"},
+          "user_properties": {"type": "array", "items": {"$ref": "#/$defs/property"}}
+        }
+      }
+    },
+    "textures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "file_name", "relative_file_name", "extension", "resolved_path", "exists", "referenced_by", "duplicate_reference_ids"],
+        "properties": {
+          "id": {"type": "integer"}, "name": {"type": "string"},
+          "file_name": {"type": ["string", "null"]}, "relative_file_name": {"type": ["string", "null"]},
+          "extension": {"type": ["string", "null"]}, "resolved_path": {"type": ["string", "null"]},
+          "exists": {"type": "boolean"}, "resolution_method": {"type": ["string", "null"]},
+          "referenced_by": {"type": "array"}, "duplicate_reference_ids": {"type": "array", "items": {"type": "integer"}}
+        }
+      }
+    },
+    "mesh_material_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "node_path", "mesh_id", "material_slots", "multi_material", "has_material"],
+        "properties": {"material_slots": {"type": "array"}, "multi_material": {"type": "boolean"}, "has_material": {"type": "boolean"}}
+      }
+    },
+    "grouping": {"type": "object"},
+    "revit_metadata": {
+      "type": "object",
+      "properties": {"detected": {"type": "boolean"}, "element_id_count": {"type": "integer"}, "elements": {"type": "array"}}
+    },
+    "hierarchy": {
+      "type": "object",
+      "properties": {"max_depth": {"type": "integer"}, "depth_histogram": {"type": "object"}, "nodes": {"type": "array"}}
+    },
+    "transform_summary": {"type": "object"},
+    "transforms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "node_path", "local_translation", "local_rotation", "local_scale", "local_matrix", "world_matrix", "flags"],
+        "properties": {
+          "local_translation": {"$ref": "#/$defs/vec3"},
+          "local_rotation": {"$ref": "#/$defs/vec3"},
+          "local_scale": {"$ref": "#/$defs/vec3"},
+          "pre_rotation": {"$ref": "#/$defs/vec3"},
+          "post_rotation": {"$ref": "#/$defs/vec3"},
+          "rotation_pivot": {"$ref": "#/$defs/vec3"},
+          "scaling_pivot": {"$ref": "#/$defs/vec3"},
+          "geometric_translation": {"$ref": "#/$defs/vec3"},
+          "geometric_rotation": {"$ref": "#/$defs/vec3"},
+          "geometric_scaling": {"$ref": "#/$defs/vec3"},
+          "rotation_order": {"$ref": "#/$defs/enumValue"},
+          "inherit_type": {"$ref": "#/$defs/enumValue"},
+          "local_matrix": {"$ref": "#/$defs/matrix4"},
+          "world_matrix": {"$ref": "#/$defs/matrix4"},
+          "flags": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "coordinate_system": {
+      "type": "object",
+      "properties": {
+        "up_axis": {"type": "string", "pattern": "^([+-][XYZ]|unknown)$"},
+        "front_axis": {"type": "string", "pattern": "^([+-][XYZ]|unknown)$"},
+        "handedness": {"enum": ["right", "left", "unknown"]},
+        "system_unit": {"type": "string"},
+        "meters_per_unit": {"$ref": "#/$defs/numberOrUnknown"},
+        "unit_scale_factor_cm_per_unit": {"$ref": "#/$defs/numberOrUnknown"}
+      }
+    },
+    "geometry_audit": {"type": "object"},
+    "usd_conversion_readiness": {
+      "type": "object",
+      "required": ["status", "issues", "recommendations", "disclaimer"],
+      "properties": {
+        "status": {"enum": ["READY", "WARNING", "BLOCKED"]},
+        "issue_counts": {"type": "object"},
+        "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+        "recommendations": {"type": "array", "items": {"type": "string"}},
+        "disclaimer": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary converter = {
+            string name = "fbx_to_usd"
+            string version = "1.0.0"
+        }
+        dictionary fbxSource = {
+            string authoringApplication = "Blender (stable FBX IO)"
+            string fbxFileVersion = "7.4.0"
+            string filename = "red_cup.fbx"
+            string sha256 = "efed5d9ffd840221c2d2f00e024ae1fdf7305c02f8134660a5255f5d525e407c"
+            int sizeBytes = 95900
+        }
+    }
+    defaultPrim = "red_cup"
+    doc = "Converted from red_cup.fbx by fbx_to_usd 1.0.0"
+    metersPerUnit = 1
+    subLayers = [
+        @./physics.usda@,
+        @./semantics.usda@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "red_cup" (
+    assetInfo = {
+        string name = "red_cup"
+    }
+    customData = {
+        dictionary fbx = {
+            string sourceFilename = "red_cup.fbx"
+        }
+    }
+    kind = "component"
+)
+{
+    float3[] extentsHint = [(3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38), (-0.050104976, -0.050104983, -2.9075001e-18), (0.050104976, 0.050104983, 0.12083178), (-0.049343787, -0.050104965, 7.450579e-9), (0.04934378, 0.050104994, 0.12083179)]
+
+    def Scope "geo" (
+        prepend payload = @./geometry.usda@
+    )
+    {
+        over "render"
+        {
+            over "cup" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </red_cup/mtl/RedCup>
+            }
+        }
+    }
+
+    def Scope "mtl" (
+        prepend references = @./material.usda@
+    )
+    {
+    }
+}
+

@@ -1,0 +1,42 @@
+{
+  "asset": "red_cup.usda",
+  "reviewed": true,
+  "physics": {
+    "_help": [
+      "Set reviewed to true after checking this asset.",
+      "rigid body type: dynamic (needs mass_kg), kinematic, or static.",
+      "approximation: boundingCube, boundingSphere, convexDecomposition, convexHull, meshSimplification, none",
+      "Fill in the material values, or set a collider's material to null."
+    ],
+    "rigid_bodies": [
+      {
+        "prim_path": "/red_cup",
+        "type": "dynamic",
+        "mass_kg": 0.012,
+        "center_of_mass": null,
+        "diagonal_inertia": null,
+        "principal_axes": null
+      }
+    ],
+    "physics_materials": [
+      {
+        "name": "default",
+        "static_friction": 0.5,
+        "dynamic_friction": 0.4,
+        "restitution": 0.05
+      }
+    ],
+    "colliders": [
+      {
+        "prim_path": "/red_cup/geo/proxy/cup_col",
+        "enabled": true,
+        "material": "default",
+        "approximation": "convexDecomposition"
+      }
+    ]
+  },
+  "semantics": {
+    "_help": "Set class to the object category (lowercase, _ only), e.g. cup.",
+    "class": "red_cup"
+  }
+}

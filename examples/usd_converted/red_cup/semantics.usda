@@ -1,0 +1,9 @@
+#usda 1.0
+
+over "red_cup" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
+)
+{
+    token[] semantics:labels:class = ["red_cup"]
+}
+

@@ -1,0 +1,83 @@
+#usda 1.0
+(
+    defaultPrim = "mtl"
+    doc = "Converted from red_cup.fbx by fbx_to_usd 1.0.0"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Scope "mtl"
+{
+    def Material "RedCup"
+    {
+        token outputs:surface.connect = </mtl/RedCup/PreviewSurface.outputs:surface>
+
+        def Shader "PreviewSurface"
+        {
+            uniform token info:id = "UsdPreviewSurface"
+            color3f inputs:diffuseColor = (1, 1, 1)
+            color3f inputs:diffuseColor.connect = </mtl/RedCup/diffuseColorTex.outputs:rgb>
+            float inputs:metallic = 0
+            float inputs:metallic.connect = </mtl/RedCup/metallicTex.outputs:r>
+            normal3f inputs:normal.connect = </mtl/RedCup/normalTex.outputs:rgb>
+            float inputs:opacity = 1
+            float inputs:roughness = 0.7071067
+            float inputs:roughness.connect = </mtl/RedCup/roughnessTex.outputs:r>
+            token outputs:surface
+        }
+
+        def Shader "stReader"
+        {
+            uniform token info:id = "UsdPrimvarReader_float2"
+            string inputs:varname = "st"
+            float2 outputs:result
+        }
+
+        def Shader "diffuseColorTex"
+        {
+            uniform token info:id = "UsdUVTexture"
+            asset inputs:file = @./textures/RedCupAlbedo.png@
+            token inputs:sourceColorSpace = "sRGB"
+            float2 inputs:st.connect = </mtl/RedCup/stReader.outputs:result>
+            token inputs:wrapS = "repeat"
+            token inputs:wrapT = "repeat"
+            float3 outputs:rgb
+        }
+
+        def Shader "normalTex"
+        {
+            uniform token info:id = "UsdUVTexture"
+            float4 inputs:bias = (-1, -1, -1, 0)
+            asset inputs:file = @./textures/RedCupNormal.png@
+            float4 inputs:scale = (2, 2, 2, 1)
+            token inputs:sourceColorSpace = "raw"
+            float2 inputs:st.connect = </mtl/RedCup/stReader.outputs:result>
+            token inputs:wrapS = "repeat"
+            token inputs:wrapT = "repeat"
+            float3 outputs:rgb
+        }
+
+        def Shader "roughnessTex"
+        {
+            uniform token info:id = "UsdUVTexture"
+            asset inputs:file = @./textures/RedCupRough.png@
+            token inputs:sourceColorSpace = "raw"
+            float2 inputs:st.connect = </mtl/RedCup/stReader.outputs:result>
+            token inputs:wrapS = "repeat"
+            token inputs:wrapT = "repeat"
+            float outputs:r
+        }
+
+        def Shader "metallicTex"
+        {
+            uniform token info:id = "UsdUVTexture"
+            asset inputs:file = @./textures/RedCupMetal.png@
+            token inputs:sourceColorSpace = "raw"
+            float2 inputs:st.connect = </mtl/RedCup/stReader.outputs:result>
+            token inputs:wrapS = "repeat"
+            token inputs:wrapT = "repeat"
+            float outputs:r
+        }
+    }
+}
+
